@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - FarmConnect</title>
+    <!-- Premium Assets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Leaflet.js (Free Map Engine) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <link rel="stylesheet" href="../assets/global.css?v=99">
+    <link rel="stylesheet" href="dashboard.css?v=99">
+    <link rel="stylesheet" href="orders.css?v=99">
+</head>
+<body class="dashboard-body">
+
+    <!-- Premium Navbar -->
+    <nav class="navbar">
+        <div class="nav-container container">
+            <a href="index.html" class="logo">
+                🌾 <span>FarmConnect</span>
+            </a>
+
+            <div class="search-container animate-fade">
+                <input type="text" id="product-search" placeholder="Search your order history...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <div class="nav-actions">
+                <div class="nav-links">
+                    <a href="index.html">Marketplace</a>
+                    <a href="orders.html" class="active">My Orders</a>
+                </div>
+                
+                <div id="profile-area" class="profile-area">
+                    <div class="cart-icon" onclick="window.location.href='checkout.html'">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge" id="cartBadgeCount">0</span>
+                    </div>
+                    <button class="nav-logout" id="logout-btn">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="orders-container">
+        <!-- Header with Back Button -->
+        <div class="details-header">
+            <a href="orders.html" class="back-link">← Back to List</a>
+            <div class="details-topline">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <h1 id="order-id-display">Order #ORD-1042</h1>
+                    <span id="status-display" class="status-badge approved">Delivered</span>
+                </div>
+                <button class="btn-lift" onclick="downloadInvoice()">
+                    <i class="fa-solid fa-file-pdf"></i> Download PDF Invoice
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Grid -->
+        <section class="info-grid">
+            <div class="info-block">
+                <h3>Farmer Info</h3>
+                <p id="farmer-name" style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem;">Farmer Ramesh</p>
+                <p id="farmer-loc" style="color: var(--text-light); font-size: 0.9rem;">📍 Nasik, Maharashtra</p>
+            </div>
+            <div class="info-block">
+                <h3>Delivery Address</h3>
+                <p>Wholesale Mart A-12, Sector 5</p>
+                <p>Market Area, APMC Market</p>
+                <p>Mumbai, Maharashtra 400001</p>
+            </div>
+            <div class="info-block">
+                <h3>Payment Details</h3>
+                <p>Method: <strong>UPI / NetBanking</strong></p>
+                <p>Status: <strong style="color: var(--status-approved-text)">Paid</strong></p>
+                <p>Date: Mar 25, 2026</p>
+            </div>
+        </section>
+
+        <!-- Dynamic Sourcing Map (Restored) -->
+        <section class="map-section animate-fade" style="margin-bottom: 2.5rem; position: relative;">
+            <div style="margin-bottom: 1rem; padding-left: 0.5rem;">
+                <h3 style="font-size: 1.2rem; gap: 8px; display: flex; align-items: center; color: var(--text-main);">
+                    <i class="fa-solid fa-map-location-dot" style="color: var(--primary);"></i> 
+                    Farm-to-Table Journey
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Visualizing the supply chain impact of this harvest.</p>
+            </div>
+            
+            <div style="position: relative;">
+                <div id="sourcingMap" style="height: 380px; border-radius: 16px; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-md); z-index: 1;"></div>
+                
+                <!-- Floating Map Statistics (Glassmorphism) -->
+                <div class="map-stats-overlay">
+                    <div class="m-stat">
+                        <span class="m-lbl">Distance</span>
+                        <span class="m-val" id="map-dist">-- km</span>
+                    </div>
+                    <div class="m-stat">
+                        <span class="m-lbl">CO2 Saved</span>
+                        <span class="m-val" id="map-co2">-- kg</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invoice Card -->
+        <section class="invoice-box animate-fade">
+            <div class="invoice-header">
+                <div class="header-left">
+                    <h2>Invoice Summary</h2>
+                    <span class="badge-seal-startup">OFFICIAL TRANSACTION RECORD</span>
+                </div>
+            </div>
+
+            <table class="premium-invoice-table">
+                <thead>
+                    <tr>
+                        <th>ITEM DESCRIPTION</th>
+                        <th class="text-center">QUANTITY</th>
+                        <th class="text-right">UNIT RATE</th>
+                        <th class="text-right">SUBTOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="invoice-items">
+                    <!-- Dynamic Items -->
+                </tbody>
+            </table>
+
+            <!-- Hyper-Aligned Totals Section -->
+            <div class="invoice-totals-wrapper">
+                <div class="seal-area">
+                    <p class="verified-text"><i class="fa-solid fa-circle-check"></i> Payment Verified by FarmConnect Trust</p>
+                    <p class="timestamp-text">Processed on Mar 28, 2026 • 10:42 AM IST</p>
+                </div>
+                
+                <div class="totals-grid">
+                    <div class="total-row">
+                        <span class="lbl">Net Harvest Amount</span>
+                        <span class="val" id="net-amount-val">₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="lbl">Platform Service Fee (1%)</span>
+                        <span class="val" id="tax-fee-val">₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="lbl">Logistics & Handling</span>
+                        <span class="val" id="delivery-fee-val">₹50.00</span>
+                    </div>
+                    <div class="grand-total-row">
+                        <div class="total-info">
+                            <span class="total-lbl">Grand Total Payable</span>
+                            <span class="total-sub">Inclusive of all duties and insurance</span>
+                        </div>
+                        <span class="total-val" id="total-amount-val">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-bottom-msg">
+                <p>❤️ Thank you for empowering local agriculture in Maharashtra.</p>
+            </div>
+        </section>
+
+        <!-- Dynamic Actions: Refund Section -->
+        <section id="refund-section" class="refund-section" style="display:none;">
+            <div class="refund-card">
+                <div class="refund-text">
+                    <h3>Something wrong?</h3>
+                    <p>If the delivery was damaged or incorrect, you can request a return or refilling below.</p>
+                </div>
+                <button id="refund-btn" class="btn-refund" onclick="toggleRefundForm()">Request Refund / Returns</button>
+            </div>
+
+            <!-- Enhanced Refund Form -->
+            <form id="refund-form" class="refund-form animate-fade" style="display:none; margin-top: 1.5rem;">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">🛡️ Submit Refund Request</h3>
+                <div class="input-group" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <label style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Reason for Request</label>
+                    <textarea id="refund-reason" 
+                        placeholder="Please describe the issue in detail (e.g., damaged items, incorrect quantity)..."
+                        style="min-height: 120px; padding: 1rem; border-radius: 12px; border: 1px solid var(--border-subtle); outline: none; font-family: inherit;"
+                        required></textarea>
+                </div>
+                <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+                    <button type="submit" class="btn-lift" id="submit-refund-btn" style="background: var(--buyer-primary); padding: 0.8rem 2rem;">
+                        Submit Application
+                    </button>
+                </div>
+            </form>
+
+            <!-- Refund Status Display -->
+            <div id="refund-status-display" class="refund-status-card animate-fade" style="display:none; margin-top: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span class="status-indicator"></span>
+                    <div>
+                        <h4 id="refund-status-title">Refund Requested</h4>
+                        <p id="refund-status-desc" style="font-size: 0.85rem; color: var(--text-muted);"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="orders.js"></script>
+    <script>
+        function toggleRefundForm() {
+            const form = document.getElementById('refund-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* Custom Login Styles for Buyer Dashboard */
+
+.login-body {
+    background: linear-gradient(rgba(240, 249, 255, 0.7), rgba(240, 249, 255, 0.9)),
+                url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80') no-repeat center center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    padding: 3.5rem 3rem;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.login-logo {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.login-header h1 {
+    font-size: 2.25rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+/* Tab Switcher Styles */
+.tab-switcher {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-main);
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 2.5rem;
+}
+
+.tab-btn {
+    flex: 1;
+    border: none;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+    background: var(--surface);
+    color: var(--secondary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Form Styles */
+.auth-form {
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.auth-form.active {
+    display: flex;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.input-group label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.input-group input {
+    padding: 0.875rem 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s ease;
+    background: var(--bg-main);
+}
+
+.input-group input:focus {
+    border-color: var(--secondary);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px var(--secondary-light);
+}
+
+.auth-btn {
+    margin-top: 1rem;
+    background: var(--secondary) !important;
+    color: white;
+    box-shadow: var(--shadow-md) !important;
+    width: 100%;
+}
+
+.auth-btn:hover {
+    background: var(--secondary-dark) !important;
+    box-shadow: var(--shadow-lg) !important;
+    transform: translateY(-2px);
+}
+
+.login-footer {
+    margin-top: 2.5rem;
+    text-align: center;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 2rem;
+}
+
+.login-footer a {
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+}
+
+.login-footer a:hover {
+    color: var(--secondary);
+}
+
+@media (max-width: 500px) {
+    .login-container {
+        width: 90%;
+        padding: 2.5rem 1.5rem;
+    }
+}
